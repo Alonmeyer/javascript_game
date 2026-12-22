@@ -2,11 +2,10 @@ console.log("javascriptit geladen");
 
 const canvas = document.getElementById("canvas")
 const ctx = canvas.getContext("2d")
-let x = 0;
-let y = 0;
-
 const vijanden = [];
 let spawnTeller = 0;
+const keys = {};
+const speler = { x: 0, y: 0, grootte: 50, snelheid: 5 };
 
 function canvasgrote() {
     canvas.width = window.innerWidth;
@@ -21,15 +20,15 @@ function drawachtergrond() {
 
 function drawspeler() {
     ctx.fillStyle = "black";
-    ctx.fillRect(x, y, 50, 50)
-    
+    ctx.fillRect(speler.x, speler.y, speler.grootte, speler.grootte);
+
 }
 function spawnVijand() {
     console.log("spawnvijand")
     const vijand = { x: 0, y: 0, grootte: 40, snelheid: 1.5 };
     const kant = Math.floor(Math.random() * 4);
 
-    if (kant === 0) { 
+    if (kant === 0) {
         vijand.x = Math.random() * canvas.width;
         vijand.y = -vijand.grootte;
     } else if (kant === 1) {
@@ -38,7 +37,7 @@ function spawnVijand() {
     } else if (kant === 2) {
         vijand.x = -vijand.grootte;
         vijand.y = Math.random() * canvas.height;
-    } else { 
+    } else {
         vijand.x = canvas.width;
         vijand.y = Math.random() * canvas.height;
     }
@@ -49,8 +48,8 @@ function spawnVijand() {
 function beweegVijanden() {
     for (const vijand of vijanden) {
         // verschil tussen het midden van de speler en het midden van de vijand
-        const dx = (x + 25) - (vijand.x + vijand.grootte / 2);
-        const dy = (y + 25) - (vijand.y + vijand.grootte / 2);
+        const dx = (speler.x + speler.grootte / 2) - (vijand.x + vijand.grootte / 2);
+        const dy = (speler.y + speler.grootte / 2) - (vijand.y + vijand.grootte / 2);
         const afstand = Math.hypot(dx, dy);
 
         if (afstand > vijand.snelheid) {
@@ -61,39 +60,49 @@ function beweegVijanden() {
 }
 
 function drawVijanden() {
-     ctx.fillStyle = "green";
+    ctx.fillStyle = "green";
     for (const vijand of vijanden) {
         ctx.fillRect(vijand.x, vijand.y, vijand.grootte, vijand.grootte);
     }
 }
 
 function beweeg() {
-spawnTeller++;
-if (spawnTeller >= 60) {
+    spawnTeller++;
+    if (spawnTeller >= 100) {
         spawnVijand();
-    spawnTeller = 0;
-}
-beweegVijanden();
-drawachtergrond();
+        spawnTeller = 0;
+    }
+    beweegspeler();
+    beweegVijanden();
     drawachtergrond();
     drawVijanden();
     drawspeler()
     requestAnimationFrame(beweeg)
 }
 
+function beweegspeler() {
+    if (keys["d"] == true || keys["D"] == true || keys["ArrowRight"] == true) speler.x += speler.snelheid;
+    if (keys["a"] == true || keys["A"] == true || keys["ArrowLeft"] == true) speler.x -= speler.snelheid;
+    if (keys["w"] == true || keys["W"] == true || keys["ArrowUp"] == true) speler.y -= speler.snelheid;
+    if (keys["s"] == true || keys["S"] == true || keys["ArrowDown"] == true) speler.y += speler.snelheid;
+    if (speler.x < 0) speler.x = 0;
+    if (speler.x > canvas.width - speler.grootte) speler.x = canvas.width - speler.grootte;
+    if (speler.y < 0) speler.y = 0;
+    if (speler.y > canvas.height - speler.grootte) speler.y = canvas.height - speler.grootte;
+}
 
 
 addEventListener("keydown",
     function druk(e) {
         console.log(e.key)
-        if (e.key == "d" || e.key == "ArrowRight") x += 25;
-        if (e.key == "a" || e.key == "ArrowLeft") x -= 25;
-        if (e.key == "w" || e.key == "ArrowUp") y -= 25;
-        if (e.key == "s" || e.key == "ArrowDown") y += 25;
-        if (x < 0) x = 0;
-        if (x > canvas.width - 50) x = canvas.width - 50;
-        if (y < 0) y = 0;
-        if (y > canvas.height - 50) y = canvas.height - 50;
+        keys[e.key] = true;
+    }
+
+)
+addEventListener("keyup",
+    function druk(e) {
+        console.log(e.key)
+        keys[e.key] = false;
     }
 
 )
