@@ -74,6 +74,7 @@ function beweeg() {
     }
     beweegspeler();
     beweegVijanden();
+    colisions();
     drawachtergrond();
     drawVijanden();
     drawspeler()
@@ -91,17 +92,36 @@ function beweegspeler() {
     if (speler.y > canvas.height - speler.grootte) speler.y = canvas.height - speler.grootte;
 }
 
+function colisions() {
+    for (const vijand of vijanden)
+    if (isCollision(speler, vijand)){
+        console.log("botsing");}
+}
+
+function isCollision(a, b) {
+    let groot = b;
+    let klein = a;
+    if (a.grootte > b.grootte) {
+        groot = a;
+        klein = b;
+    }
+    if (klein.x + klein.grootte < groot.x) return false;
+    if (klein.x > groot.x + groot.grootte) return false;
+
+    if (klein.y + klein.grootte < groot.y) return false;
+    if (klein.y > groot.y + groot.grootte) return false;
+
+    return true;
+}
 
 addEventListener("keydown",
     function druk(e) {
-        console.log(e.key)
         keys[e.key] = true;
     }
 
 )
 addEventListener("keyup",
     function druk(e) {
-        console.log(e.key)
         keys[e.key] = false;
     }
 
